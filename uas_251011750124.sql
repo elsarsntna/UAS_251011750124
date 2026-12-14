@@ -25,17 +25,18 @@ CREATE TABLE IF NOT EXISTS `tb_agenda` (
   `nama_kegiatan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `tanggal` date NOT NULL,
   `waktu` time NOT NULL,
+  `waktu_selesai` time NOT NULL,
   `lokasi` varchar(100) NOT NULL,
   `penyelenggara` varchar(100) NOT NULL,
   `deskripsi` text,
   `gambar` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id_agenda`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Dumping data for table uas_251011750124.tb_agenda: ~0 rows (approximately)
-INSERT INTO `tb_agenda` (`id_agenda`, `nama_kegiatan`, `tanggal`, `waktu`, `lokasi`, `penyelenggara`, `deskripsi`, `gambar`) VALUES
-	(1, 'Seminar Nasional AI & Teknologi', '2026-05-12', '08:00:00', 'Aula Utama Kampus', 'Himpunan Mahasiswa Informatika', 'Seminar tentang perkembangan Artificial Intelligence di era digital.', '1797191050_Seminar tentang perkembangan Artificial Intelligence di era digital.jpg'),
-	(2, 'Seminar Nasional Sistem Informasi "Welcome to the Power of Artificial Intelligence Era: Digital Transformation, Human Collaboration, and Vision of the Future".', '2024-01-27', '08:00:00', 'Online', 'Program Studi Sistem Informasi', 'Kolaborasi Seminar Nasional Prodi Sistem Informasi Universitas Pamulang dengan Unpam Serang dengan mengusung tema "Welcome to the Power of Artificial Intelligence Era: Digital Transformation, Human Collaboration, and Vision of the Future". Dimana narasumber akan memaparkan materi mengenai Artificial Intelligence dan Data Science.', '1797193184_E-269-poster.jpg');
+INSERT INTO `tb_agenda` (`id_agenda`, `nama_kegiatan`, `tanggal`, `waktu`, `waktu_selesai`, `lokasi`, `penyelenggara`, `deskripsi`, `gambar`) VALUES
+	(1, 'Seminar Nasional AI & Teknologi', '2026-05-12', '08:00:00', '10:00:00', 'Aula Utama Kampus', 'Himpunan Mahasiswa Informatika', 'Seminar tentang perkembangan Artificial Intelligence di era digital.', '1797191050_Seminar tentang perkembangan Artificial Intelligence di era digital.jpg'),
+	(5, 'AI-Powered Entrepreneurship: Turning Intelligence into Opportunity', '2027-01-07', '08:00:00', '00:00:00', 'Auditorium Unpam Kampus 1 Pamulang', 'Program Studi Sistem Informasi', 'NATISIA akan dilaksanakan pada 7 Januari 2027 dengan menghadirkan Edy Fajar Prasetyo, S.P., M.M. dan Dendi Sunardi, S.S., M.Kom. sebagai narasumber. Kegiatan ini mengangkat tema “AI-Powered Entrepreneurship: Turning Intelligence into Opportunity”. Tema tersebut dipilih untuk menekankan bahwa kecerdasan artifisial tidak hanya dapat dimanfaatkan untuk meningkatkan efisiensi, tetapi juga dapat menjadi sarana untuk menemukan, mengembangkan, dan menguji peluang usaha.', '1797221097_98987769-2ab9-4316-80f8-7223afc79659.jpeg');
 
 -- Dumping structure for table uas_251011750124.tb_login
 CREATE TABLE IF NOT EXISTS `tb_login` (
@@ -43,11 +44,12 @@ CREATE TABLE IF NOT EXISTS `tb_login` (
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Dumping data for table uas_251011750124.tb_login: ~1 rows (approximately)
 INSERT INTO `tb_login` (`id`, `username`, `password`) VALUES
-	(1, 'admin', 'admin123');
+	(2, 'elsa', 'elsa123'),
+	(3, 'admin', 'admin123');
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
