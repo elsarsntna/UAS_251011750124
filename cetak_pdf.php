@@ -82,7 +82,7 @@ ob_start();
                 <th width="12%">Gambar</th>
                 <th width="18%">Nama Kegiatan</th>
                 <th width="10%">Tanggal</th>
-                <th width="8%">Waktu</th>
+                <th width="15%">Waktu (Mulai - Selesai)</th>
                 <th width="15%">Lokasi</th>
                 <th width="15%">Penyelenggara</th>
                 <th width="17%">Deskripsi</th>
@@ -105,7 +105,7 @@ ob_start();
                     <td>" . $img_tag . "</td>
                     <td>" . htmlspecialchars($row['nama_kegiatan']) . "</td>
                     <td>" . date('d-m-Y', strtotime($row['tanggal'])) . "</td>
-                    <td>" . $row['waktu'] . "</td>
+                    <td>" . date('H:i', strtotime($row['waktu'])) . " - " . date('H:i', strtotime($row['waktu_selesai'])) . "</td>
                     <td>" . htmlspecialchars($row['lokasi']) . "</td>
                     <td>" . htmlspecialchars($row['penyelenggara']) . "</td>
                     <td class='desc'>" . htmlspecialchars($row['deskripsi']) . "</td>

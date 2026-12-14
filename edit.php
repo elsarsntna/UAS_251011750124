@@ -1,4 +1,10 @@
 <?php
+session_start();
+if (!isset($_SESSION['username'])) {
+    header("Location: login.php");
+    exit();
+}
+
 include 'partials/header.php';
 include 'koneksi.php';
 
@@ -29,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_kegiatan = $_POST['nama_kegiatan'];
     $tanggal = $_POST['tanggal'];
     $waktu = $_POST['waktu'];
+    $waktu_selesai = $_POST['waktu_selesai'];
     $lokasi = $_POST['lokasi'];
     $penyelenggara = $_POST['penyelenggara'];
     $deskripsi = $_POST['deskripsi'];
@@ -65,8 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($upload_berhasil) {
-        $stmt_update = mysqli_prepare($koneksi, "UPDATE tb_agenda SET nama_kegiatan=?, tanggal=?, waktu=?, lokasi=?, penyelenggara=?, deskripsi=?, gambar=? WHERE id_agenda=?");
-        mysqli_stmt_bind_param($stmt_update, "sssssssi", $nama_kegiatan, $tanggal, $waktu, $lokasi, $penyelenggara, $deskripsi, $gambar_baru, $id_agenda);
+        $stmt_update = mysqli_prepare($koneksi, "UPDATE tb_agenda SET nama_kegiatan=?, tanggal=?, waktu=?, waktu_selesai=?, lokasi=?, penyelenggara=?, deskripsi=?, gambar=? WHERE id_agenda=?");
+        mysqli_stmt_bind_param($stmt_update, "ssssssssi", $nama_kegiatan, $tanggal, $waktu, $waktu_selesai, $lokasi, $penyelenggara, $deskripsi, $gambar_baru, $id_agenda);
 
         if (mysqli_stmt_execute($stmt_update)) {
             echo "<script>alert('Data berhasil diubah'); window.location.href='agenda.php';</script>";
@@ -79,85 +86,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="main-content">
-    <div class="container-fluid mt-5">
+<div class="main-content py-4">
+    <div class="container-fluid">
         <div class="row">
             <div class="col-lg-12">
-                <header class="py-2">
-                    <h3>Ubah Data Agenda</h3>
-                </header>
 
-                <form action="" method="post" enctype="multipart/form-data">
-                    <input type="hidden" name="id_agenda"
-                        value="<?php echo htmlspecialchars($row['id_agenda'], ENT_QUOTES); ?>">
-                    <input type="hidden" name="gambar_lama"
-                        value="<?php echo htmlspecialchars($row['gambar'], ENT_QUOTES); ?>">
+                <!-- Membungkus Form dengan Card -->
+                <div class="card shadow-sm border-0">
 
-                    <div class="row py-3">
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label>Nama Kegiatan</label>
-                                <input type="text" name="nama_kegiatan" class="form-control"
-                                    value="<?php echo htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES); ?>" required>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label>Tanggal</label>
-                                <input type="date" name="tanggal" class="form-control"
-                                    value="<?php echo htmlspecialchars($row['tanggal'], ENT_QUOTES); ?>" required>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label>Waktu</label>
-                                <input type="time" name="waktu" class="form-control"
-                                    value="<?php echo htmlspecialchars($row['waktu'], ENT_QUOTES); ?>" required>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label>Lokasi</label>
-                                <input type="text" name="lokasi" class="form-control"
-                                    value="<?php echo htmlspecialchars($row['lokasi'], ENT_QUOTES); ?>" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group mb-3">
-                                <label>Penyelenggara</label>
-                                <input type="text" name="penyelenggara" class="form-control"
-                                    value="<?php echo htmlspecialchars($row['penyelenggara'], ENT_QUOTES); ?>" required>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label>Deskripsi</label>
-                                <textarea name="deskripsi" class="form-control" rows="4"
-                                    required><?php echo htmlspecialchars($row['deskripsi'], ENT_QUOTES); ?></textarea>
-                            </div>
-                            <div class="form-group mb-3">
-                                <label>Gambar (Kosongkan jika tidak diganti)</label>
-                                <input type="file" name="gambar" id="gambar" class="form-control" accept="image/*">
-                                <div class="d-flex align-items-center mt-2" style="gap: 15px;">
-                                    <?php if (!empty($row['gambar']) && file_exists($folder . $row['gambar'])): ?>
-                                    <div>
-                                        <small class="d-block text-muted">Gambar Saat Ini:</small>
-                                        <img src="<?php echo htmlspecialchars($folder . $row['gambar'], ENT_QUOTES); ?>"
-                                            style="width: 100px; border: 1px solid #ddd; padding: 2px;">
+                    <!-- Header Card -->
+                    <div class="card-header bg-white py-3">
+                        <h4 class="mb-0 fw-bold text-primary">Ubah Data Agenda</h4>
+                    </div>
+
+                    <!-- Body Card (Isi Form) -->
+                    <div class="card-body p-4">
+                        <form action="" method="post" enctype="multipart/form-data">
+                            <!-- Hidden Inputs -->
+                            <input type="hidden" name="id_agenda"
+                                value="<?php echo htmlspecialchars($row['id_agenda'], ENT_QUOTES); ?>">
+                            <input type="hidden" name="gambar_lama"
+                                value="<?php echo htmlspecialchars($row['gambar'], ENT_QUOTES); ?>">
+
+                            <div class="row">
+                                <!-- Kolom Kiri -->
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Nama Kegiatan</label>
+                                        <input type="text" name="nama_kegiatan" class="form-control"
+                                            value="<?php echo htmlspecialchars($row['nama_kegiatan'], ENT_QUOTES); ?>"
+                                            required>
                                     </div>
-                                    <?php endif; ?>
-                                    <div id="previewContainer" style="display: none;">
-                                        <small class="d-block text-muted">Preview Baru:</small>
-                                        <img src="#" id="previewImg"
-                                            style="width: 100px; border: 1px solid #007bff; padding: 2px;">
+
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Tanggal</label>
+                                        <input type="date" name="tanggal" class="form-control"
+                                            value="<?php echo htmlspecialchars($row['tanggal'], ENT_QUOTES); ?>"
+                                            required>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-3">
+                                                <label class="fw-bold mb-1">Waktu Mulai</label>
+                                                <input type="time" name="waktu" class="form-control"
+                                                    value="<?php echo htmlspecialchars($row['waktu'], ENT_QUOTES); ?>"
+                                                    required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-3">
+                                                <label class="fw-bold mb-1">Waktu Selesai</label>
+                                                <input type="time" name="waktu_selesai" class="form-control"
+                                                    value="<?php echo htmlspecialchars($row['waktu_selesai'], ENT_QUOTES); ?>"
+                                                    required>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Lokasi</label>
+                                        <input type="text" name="lokasi" class="form-control"
+                                            value="<?php echo htmlspecialchars($row['lokasi'], ENT_QUOTES); ?>"
+                                            required>
+                                    </div>
+                                </div>
+
+                                <!-- Kolom Kanan -->
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Penyelenggara</label>
+                                        <input type="text" name="penyelenggara" class="form-control"
+                                            value="<?php echo htmlspecialchars($row['penyelenggara'], ENT_QUOTES); ?>"
+                                            required>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Deskripsi</label>
+                                        <textarea name="deskripsi" class="form-control" rows="4"
+                                            required><?php echo htmlspecialchars($row['deskripsi'], ENT_QUOTES); ?></textarea>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label class="fw-bold mb-1">Gambar <small
+                                                class="text-muted fw-normal">(Kosongkan jika tidak
+                                                diganti)</small></label>
+                                        <input type="file" name="gambar" id="gambar" class="form-control"
+                                            accept="image/*">
+
+                                        <div class="d-flex align-items-center mt-3" style="gap: 15px;">
+                                            <?php if (!empty($row['gambar']) && file_exists($folder . $row['gambar'])): ?>
+                                            <div>
+                                                <small class="d-block text-muted mb-1">Gambar Saat Ini:</small>
+                                                <img src="<?php echo htmlspecialchars($folder . $row['gambar'], ENT_QUOTES); ?>"
+                                                    style="width: 100px; border: 1px solid #ddd; padding: 2px; border-radius: 5px;">
+                                            </div>
+                                            <?php endif; ?>
+
+                                            <div id="previewContainer" style="display: none;">
+                                                <small class="d-block text-primary mb-1">Preview Baru:</small>
+                                                <img src="#" id="previewImg"
+                                                    style="width: 100px; border: 1px solid #007bff; padding: 2px; border-radius: 5px;">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-12">
-                            <footer class="py-2">
-                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                <a href="agenda.php" class="btn btn-secondary">Kembali</a>
-                            </footer>
-                        </div>
+
+                            <!-- Tombol Aksi -->
+                            <hr class="mt-4 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <a href="agenda.php" class="btn btn-secondary">&larr; Kembali</a>
+                                <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
+                <!-- Akhir Card -->
+
             </div>
         </div>
     </div>
 </div>
+
 <script>
 document.getElementById('gambar').addEventListener('change', function(event) {
     const [file] = event.target.files;
@@ -171,4 +222,5 @@ document.getElementById('gambar').addEventListener('change', function(event) {
     }
 });
 </script>
+
 <?php include 'partials/footer.php'; ?>

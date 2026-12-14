@@ -1,9 +1,8 @@
 <?php
-session_start();
-if (!isset($_SESSION['username'])) {
-    header("Location: ../login.php");
-    exit();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
+$is_logged_in = isset($_SESSION['username']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -11,7 +10,7 @@ if (!isset($_SESSION['username'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Agenda Kampus</title>
+    <title>Agenda Kampus</title>
     <link rel="stylesheet" href="assets/bootstrap.min.css">
     <link rel="stylesheet" href="assets/toastr.min.css">
     <link rel="stylesheet" href="assets/DataTables-1.13.3/css/jquery.dataTables.min.css">
@@ -67,6 +66,8 @@ if (!isset($_SESSION['username'])) {
         margin-top: var(--navbar-h);
         padding: 20px;
         min-height: calc(100vh - var(--navbar-h) - var(--footer-h));
+
+        background-color: #f4f7f6;
     }
 
     .footer {
@@ -80,6 +81,23 @@ if (!isset($_SESSION['username'])) {
         padding: 10px 0;
         z-index: 1010;
     }
+
+    /* CSS KHUSUS JIKA BELUM LOGIN (PUBLIC VIEW) */
+    <?php if ( !$is_logged_in): ?>.sidebar {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .footer {
+        left: 0;
+        width: 100%;
+    }
+
+    <?php endif;
+    ?>
     </style>
 </head>
 
@@ -89,24 +107,36 @@ if (!isset($_SESSION['username'])) {
             <a href="index.php" class="navbar-brand d-flex align-items-center">
                 <img src="assets/image/logo.png" alt="Logo UNPAM" height="40" class="me-2">
             </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
             <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav align-items-center">
+
+                    <?php if ($is_logged_in): ?>
+                    <!-- Menu Jika Sudah Login -->
                     <li class="nav-item">
-                        <a href="index.php" class="nav-link">Home</a>
+                        <a href="#" class="nav-link">Welcome Back, <?= $_SESSION['username']; ?></a>
                     </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">Welcome Back, <?php echo $_SESSION['username']; ?></a>
+                    <?php else: ?>
+                    <!-- Tombol Login Jika Belum Login -->
+                    <li class="nav-item ms-2">
+                        <a href="login.php" class="btn btn-light text-primary fw-bold btn-sm px-3">Login Admin</a>
                     </li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </div>
     </nav>
 
+    <?php if ($is_logged_in): ?>
     <div class="sidebar py-4">
-        <a href="index.php">Dashboard</a>
+        <a href="dashboard.php">Dashboard</a>
         <a href="agenda.php">Data Agenda</a>
+        <a href="user.php">Data User</a>
         <a href="login/logout.php">Logout</a>
     </div>
+    <?php endif; ?>
 </body>
 
 </html>

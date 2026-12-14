@@ -14,7 +14,7 @@ $result = mysqli_stmt_get_result($stmt);
 if (mysqli_num_rows($result) > 0) {
     $_SESSION['username'] = $username;
     $_SESSION['status'] = "login";
-    header("Location: ../index.php");
+    header("Location: ../dashboard.php");
 } else {
     echo "<script>alert('Login gagal. Periksa username dan password Anda.'); window.location.href = '../login.php';</script>";
 }
